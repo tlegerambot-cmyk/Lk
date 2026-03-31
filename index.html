@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 
+     Master Quiz - Interactive Experience</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(to bottom, #000814, #001d3d, #003d5b);
+            min-height: 100vh;
+            padding: 80px 20px 20px;
+            overflow-x: hidden;
+            color: #fff;
+            position: relative;
+        }
+        
+        /* ========== ANIMATED BACKGROUND ========== */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(0, 255, 136, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 136, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(100, 200, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: bgFloat 15s ease-in-out infinite;
+        }
+        
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(50px, -50px); }
+        }
+        
+        /* ========== AUDIO BAR - TOP FIXED ========== */
+        .audio-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: linear-gradient(90deg, rgba(0,5,15,0.97), rgba(10,0,30,0.97));
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid rgba(180, 0, 255, 0.4);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 18px;
+            box-shadow: 0 4px 30px rgba(150, 0, 255, 0.2);
+        }
+        .audio-bar-container { display: flex; align-items: center; gap: 12px; flex: 1; }
+        .audio-icon-box {
+            width: 55px; height: 55px; border-radius: 10px;
+            background: rgba(180,0,255,0.15); border: 2px solid rgba(180,0,255,0.5);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; flex-shrink: 0;
+            box-shadow: 0 0 15px rgba(180,0,255,0.3);
+        }
+        .audio-bar-info { display: flex; flex-direction: column; gap: 3px; }
+        .audio-bar-title { color: #cc44ff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .audio-bar-name { color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 500; }
+        .audio-progress-wrap { flex: 1; max-width: 200px; display: flex; flex-direction: column; gap: 3px; }
+        .audio-progress-bar { width: 100%; height: 4px; background: rgba(180,0,255,0.2); border-radius: 2px; overflow: hidden; cursor: pointer; }
+        .audio-progress-fill { height: 100%; background: linear-gradient(90deg, #cc44ff, #ff44cc); border-radius: 2px; width: 0%; transition: width 0.3s ease; }
+        .audio-time-txt { font-size: 10px; color: rgba(255,255,255,0.4); }
+        .audio-controls { display: flex; align-items: center; gap: 8px; margin: 0 10px; }
+        .a-ctrl {
+            width: 40px; height: 40px; border-radius: 50%;
+            border: 2px solid rgba(180,0,255,0.5); background: rgba(180,0,255,0.1);
+            color: #cc44ff; font-size: 16px; cursor: pointer;
+            transition: all 0.25s; display: flex; align-items: center; justify-content: center;
+        }
+        .a-ctrl:hover { background: rgba(180,0,255,0.25); border-color: #cc44ff; transform: scale(1.15); box-shadow: 0 0 15px rgba(180,0,255,0.5); }
+        .a-ctrl.a-play {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, #cc44ff, #ff44cc);
+            border: none; color: #000814; font-size: 20px; font-weight: 900;
+            box-shadow: 0 0 20px rgba(180,0,255,0.5);
+        }
+        .a-ctrl.a-play:hover { transform: scale(1.2); box-shadow: 0 0 30px rgba(180,0,255,0.8); }
+        .a-ctrl.a-mute.muted { background: rgba(255,80,80,0.15); border-color: rgba(255,80,80,0.5); color: #ff5050; }
+        .audio-bar-btns { display: flex; gap: 6px; margin-left: auto; }
+        .a-track-btn {
+            padding: 8px 14px; background: rgba(180,0,255,0.12); color: #cc44ff;
+            border: 2px solid rgba(180,0,255,0.35); border-radius: 8px;
+            font-size: 11px; font-weight: 700; cursor: pointer;
+            transition: all 0.25s; letter-spacing: 0.5px;
+        }
+        .a-track-btn:hover { background: rgba(180,0,255,0.25); border-color: #cc44ff; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(180,0,255,0.4); }
+        .a-track-btn.active { background: linear-gradient(135deg, #cc44ff, #ff44cc); color: #000814; border-color: #cc44ff; box-shadow: 0 0 15px rgba(180,0,255,0.5); }
+        @media (max-width: 768px) { .audio-bar-btns { display: none; } .audio-bar-info { display: none; } .audio-progress-wrap { display: none; } }
+
+        /* ========== MAIN CONTAINER ========== */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* ========== HEADER SECTION ========== */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px 20px;
+            animation: slideDown 0.8s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00ff88, #00ffcc, #0088ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+            letter-spacing: -2px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+        }
+        
+        .quiz-meta {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 20px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .meta-icon {
+            font-size: 1.4rem;
+        }
+        
+        /* ========== QUESTIONS CONTAINER ========== */
+        #quiz {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+            animation: fadeIn 0.8s ease 0.2s backwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .question-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 150, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00ff88, transparent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        
+        .question-card:hover {
+            border-color: rgba(0, 255, 150, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 255, 136, 0.15);
+        }
+        
+        .question-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .q-badge {
+            display: inline-block;
+            background: rgba(0, 255, 150, 0.2);
+            border: 1px solid rgba(0, 255, 150, 0.4);
+            color: #00ff88;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+        
+        .q-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: #fff;
+        }
+        
+        .options {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 10px 15px;
+            background: rgba(0, 255, 150, 0.08);
+            border: 1px solid rgba(0, 255, 150, 0.15);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .option:hover {
+            background: rgba(0, 255, 150, 0.2);
+            border-color: rgba(0, 255, 150, 0.5);
+            color: #fff;
+            transform: translateX(4px);
+        }
+
+        .option.selected {
+            background: rgba(0, 255, 136, 0.25);
+            border-color: #00ff88;
+            color: #00ff88;
+            font-weight: 700;
+            box-shadow: 0 0 12px rgba(0, 255, 136, 0.3);
+        }
+        
+        .answer-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 150, 0.25);
+            border-radius: 8px;
+            color: #00ff88;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .answer-input:focus {
+            outline: none;
+            border-color: #00ff88;
+            background: rgba(0, 255, 150, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 150, 0.3);
+        }
+        
+        .answer-input::placeholder {
+            color: rgba(0, 255, 150, 0.4);
+        }
+        
+        /* ========== SUBMIT BUTTON ========== */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 50px;
+            animation: slideUp 0.8s ease 0.4s backwards;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        #submit, .reset-btn {
+            padding: 15px 45px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #submit {
+            background: linear-gradient(135deg, #00ff88, #00ffcc);
+            color: #000814;
+            box-shadow: 0 8px 30px rgba(0, 255, 136, 0.4);
+        }
+        
+        #submit:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 255, 136, 0.6);
+        }
+        
+        #submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #fff;
+        }
+        
+        /* ========== LOADER ========== */
+        #loader {
+            display: none;
+            text-align: center;
+            margin: 50px 0;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .loader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 255, 150, 0.2);
+            border-top: 4px solid #00ff88;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loader-text {
+            font-size: 1.1rem;
+            color: #00ff88;
+            font-weight: 600;
+        }
+        
+        /* ========== RESULTS SECTION ========== */
+        #results {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 150, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 50px;
+            animation: slideUp 0.6s ease;
+        }
+        
+        .score-display {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(0, 255, 150, 0.1);
+            border: 2px solid rgba(0, 255, 150, 0.3);
+            border-radius: 15px;
+        }
+        
+        .score-label {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        #score {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00ff88, #00ffcc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .score-percentage {
+            font-size: 1.1rem;
+            color: #00ff88;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        
+        #details {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .result-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-left: 4px solid;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .result-item.correct {
+            border-left-color: #00ff88;
+            border-color: rgba(0, 255, 136, 0.2);
+            background: rgba(0, 255, 136, 0.05);
+        }
+        
+        .result-item.wrong {
+            border-left-color: #ff0066;
+            border-color: rgba(255, 0, 102, 0.2);
+            background: rgba(255, 0, 102, 0.05);
+        }
+        
+        .result-item:hover {
+            transform: translateX(5px);
+        }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .quiz-meta {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            #quiz {
+                grid-template-columns: 1fr;
+            }
+            
+            .video-ad-buttons {
+                display: none;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            #submit, .reset-btn {
+                width: 100%;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ========== HEADER ========== -->
+        <div class="header">
+            <h1>🎭 Semantic MASTER</h1>
+            <p>Interactive Quiz Experience - Test Your Knowledge</p>
+            <div class="quiz-meta">
+                <div class="meta-item">
+                    <span class="meta-icon">📝</span>
+                    <span>40 Questions</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-icon">⏱️</span>
+                    <span>No Time Limit</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-icon">🎭</span>
+                    <span>Semantics & Lexical Relations</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== QUIZ QUESTIONS ========== -->
+        <div id="quiz"></div>
+        
+        <!-- ========== BUTTONS ========== -->
+        <div class="button-group">
+            <button id="submit">Submit Answers</button>
+            <button class="reset-btn" onclick="location.reload()">Start Over</button>
+        </div>
+        
+        <!-- ========== LOADER ========== -->
+        <div id="loader">
+            <div class="loader-content">
+                <div class="spinner"></div>
+                <div class="loader-text">Calculating your results...</div>
+            </div>
+        </div>
+        
+        <!-- ========== RESULTS ========== -->
+        <div id="results">
+            <div class="score-display">
+                <div class="score-label">Your Score</div>
+                <div id="score">0/40</div>
+                <div class="score-percentage">0%</div>
+            </div>
+            <div id="details"></div>
+        </div>
+    </div>
+    
+    <!-- ========== AUDIO BAR ========== -->
+    <div class="audio-bar">
+        <div class="audio-bar-container">
+            <div class="audio-icon-box" id="aIconBox">🎵</div>
+            <div class="audio-bar-info">
+                <div class="audio-bar-title">♪ Now Playing</div>
+                <div class="audio-bar-name" id="aTrackName">Audio 1</div>
+            </div>
+            <div class="audio-progress-wrap">
+                <div class="audio-progress-bar" onclick="seekAudio(event)">
+                    <div class="audio-progress-fill" id="aProgressFill"></div>
+                </div>
+                <div class="audio-time-txt" id="aTimeTxt">0:00 / 0:00</div>
+            </div>
+        </div>
+        <div class="audio-controls">
+            <button class="a-ctrl" onclick="prevAudio()">⏮</button>
+            <button class="a-ctrl a-play" id="aPlayBtn" onclick="toggleAudio()">▶</button>
+            <button class="a-ctrl" onclick="nextAudio()">⏭</button>
+            <button class="a-ctrl a-mute muted" id="aMuteBtn" onclick="toggleAudioMute()">🔇</button>
+        </div>
+        <div class="audio-bar-btns">
+            <button class="a-track-btn active" onclick="switchAudio(0)">A1</button>
+            <button class="a-track-btn" onclick="switchAudio(1)">A2</button>
+            <button class="a-track-btn" onclick="switchAudio(2)">A3</button>
+            <button class="a-track-btn" onclick="switchAudio(3)">A4</button>
+        </div>
+    </div>
+    <audio id="audioPlayer" preload="auto" muted>
+        <source id="audioSource" src="a1.mp3" type="audio/mpeg">
+    </audio>
+    
+    <script>
+        // ========== AUDIO PLAYER ========== 
+        const audios = ['a1.mp3','a2.mp3','a3.mp3','a4.mp3'];
+        let curAudio = 0;
+        const aPlayer = document.getElementById('audioPlayer');
+        const aPlayBtn = document.getElementById('aPlayBtn');
+        const aMuteBtn = document.getElementById('aMuteBtn');
+
+        function fmtTime(s) {
+            if (isNaN(s)) return '0:00';
+            return Math.floor(s/60) + ':' + (Math.floor(s%60)<10?'0':'') + Math.floor(s%60);
+        }
+        function switchAudio(i) {
+            curAudio = i;
+            document.getElementById('audioSource').src = audios[i];
+            aPlayer.load();
+            aPlayer.muted = true;
+            aMuteBtn.textContent = '🔇'; aMuteBtn.classList.add('muted');
+            aPlayer.oncanplaythrough = () => {
+                aPlayer.play();
+                aPlayBtn.textContent = '⏸';
+                document.getElementById('aIconBox').textContent = '🎶';
+                document.getElementById('aTrackName').textContent = 'Audio ' + (i+1);
+                aPlayer.oncanplaythrough = null;
+            };
+            document.querySelectorAll('.a-track-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+        }
+        function toggleAudio() {
+            if (aPlayer.paused) {
+                aPlayer.play(); aPlayBtn.textContent = '⏸';
+                document.getElementById('aIconBox').textContent = '🎶';
+            } else {
+                aPlayer.pause(); aPlayBtn.textContent = '▶';
+                document.getElementById('aIconBox').textContent = '🎵';
+            }
+        }
+        function nextAudio() { switchAudio((curAudio+1) % audios.length); }
+        function prevAudio() { switchAudio((curAudio-1+audios.length) % audios.length); }
+        function toggleAudioMute() {
+            aPlayer.muted = !aPlayer.muted;
+            aMuteBtn.textContent = aPlayer.muted ? '🔇' : '🔊';
+            aMuteBtn.classList.toggle('muted', aPlayer.muted);
+        }
+        function seekAudio(e) {
+            const r = e.offsetX / e.currentTarget.offsetWidth;
+            if (aPlayer.duration) aPlayer.currentTime = r * aPlayer.duration;
+        }
+        aPlayer.addEventListener('timeupdate', () => {
+            if (aPlayer.duration) {
+                document.getElementById('aProgressFill').style.width = (aPlayer.currentTime/aPlayer.duration*100) + '%';
+                document.getElementById('aTimeTxt').textContent = fmtTime(aPlayer.currentTime) + ' / ' + fmtTime(aPlayer.duration);
+            }
+        });
+        aPlayer.addEventListener('ended', nextAudio);
+        aPlayer.addEventListener('error', nextAudio);
+
+        window.addEventListener('load', () => {
+            aPlayer.play().then(() => { aPlayBtn.textContent = '⏸'; document.getElementById('aIconBox').textContent = '🎶'; }).catch(() => {});
+        });
+
+        // ========== QUIZ FUNCTIONALITY ========== 
+        const quizData = [
+            {
+                id: 1,
+                question: "In: The boy kicked the ball. The Agent is:",
+                options: {
+                    A: "the ball",
+                    B: "the boy",
+                    C: "kicked",
+                    D: "none"
+                },
+                answer: "B"
+            },
+            {
+                id: 2,
+                question: "In: The dog chased the boy. The Theme is:",
+                options: {
+                    A: "the dog",
+                    B: "chased",
+                    C: "the boy",
+                    D: "none"
+                },
+                answer: "C"
+            },
+            {
+                id: 3,
+                question: "In: Ahmed opened the door with the key. The Instrument is:",
+                options: {
+                    A: "Ahmed",
+                    B: "the door",
+                    C: "the key",
+                    D: "opened"
+                },
+                answer: "C"
+            },
+            {
+                id: 4,
+                question: "Which preposition often shows Instrument?",
+                options: {
+                    A: "in",
+                    B: "on",
+                    C: "with",
+                    D: "at"
+                },
+                answer: "C"
+            },
+            {
+                id: 5,
+                question: "In: The boy cut the rope with a razor. The Instrument is:",
+                options: {
+                    A: "the boy",
+                    B: "the rope",
+                    C: "a razor",
+                    D: "cut"
+                },
+                answer: "C"
+            },
+            {
+                id: 6,
+                question: "In: The woman feels sad. The Experiencer is:",
+                options: {
+                    A: "sad",
+                    B: "the woman",
+                    C: "feels",
+                    D: "none"
+                },
+                answer: "B"
+            },
+            {
+                id: 7,
+                question: "Which verb is related to Experiencer?",
+                options: {
+                    A: "run",
+                    B: "eat",
+                    C: "feel",
+                    D: "kick"
+                },
+                answer: "C"
+            },
+            {
+                id: 8,
+                question: "In: Did you hear that noise? The Experiencer is:",
+                options: {
+                    A: "noise",
+                    B: "hear",
+                    C: "you",
+                    D: "that"
+                },
+                answer: "C"
+            },
+            {
+                id: 9,
+                question: "In: The book is on the table. The role is:",
+                options: {
+                    A: "Source",
+                    B: "Goal",
+                    C: "Location",
+                    D: "Instrument"
+                },
+                answer: "C"
+            },
+            {
+                id: 10,
+                question: "In: We drove from Chicago to New Orleans. The Source is:",
+                options: {
+                    A: "New Orleans",
+                    B: "Chicago",
+                    C: "drove",
+                    D: "we"
+                },
+                answer: "B"
+            },
+            {
+                id: 11,
+                question: "In: The wind blew the ball away. Which option correctly identifies the roles?",
+                options: {
+                    A: "wind = Theme / ball = Agent",
+                    B: "wind = Agent / ball = Theme",
+                    C: "wind = Instrument / ball = Agent",
+                    D: "wind = Experiencer / ball = Theme"
+                },
+                answer: "B"
+            },
+            {
+                id: 12,
+                question: "In: Ahmed opened the door with the key. What would happen to the meaning if 'with the key' is removed?",
+                options: {
+                    A: "The Agent changes",
+                    B: "The action disappears",
+                    C: "The Instrument is lost",
+                    D: "The Theme changes"
+                },
+                answer: "C"
+            },
+            {
+                id: 13,
+                question: "Which sentence shows a human Theme?",
+                options: {
+                    A: "The boy kicked the ball",
+                    B: "The dog chased the boy",
+                    C: "The wind moved the ball",
+                    D: "A car hit the ball"
+                },
+                answer: "B"
+            },
+            {
+                id: 14,
+                question: "In the sentence 'The boy kicked the ball,' the verb 'kick' describes:",
+                options: {
+                    A: "An action",
+                    B: "An entity",
+                    C: "A location",
+                    D: "A feeling"
+                },
+                answer: "A"
+            },
+            {
+                id: 15,
+                question: "For some people, the word 'needle' might evoke thoughts of 'pain' or 'blood.' This is an example of:",
+                options: {
+                    A: "Conceptual meaning",
+                    B: "Associative meaning",
+                    C: "Semantic features",
+                    D: "Logical meaning"
+                },
+                answer: "B"
+            },
+            {
+                id: 16,
+                question: "'Associative meaning' is best described as:",
+                options: {
+                    A: "The literal use of a word",
+                    B: "The meaning used by dictionaries",
+                    C: "The type of meaning that people might connect with the use of words",
+                    D: "The structural role of a word in a sentence"
+                },
+                answer: "C"
+            },
+            {
+                id: 17,
+                question: "What is the primary focus of 'Semantics'?",
+                options: {
+                    A: "The study of speech sounds",
+                    B: "The study of sentence structure (grammar)",
+                    C: "The study of the meaning of words, phrases, and sentences",
+                    D: "The study of how language changes over time"
+                },
+                answer: "C"
+            },
+            {
+                id: 18,
+                question: "If we describe a 'needle' as a 'thin, sharp, steel instrument,' we are defining its:",
+                options: {
+                    A: "Conceptual meaning",
+                    B: "Associative meaning",
+                    C: "Semantic roles",
+                    D: "Phonological features"
+                },
+                answer: "A"
+            },
+            {
+                id: 19,
+                question: "Which pair represents 'Non-gradable' (complementary) antonyms?",
+                options: {
+                    A: "Hot / Cold",
+                    B: "Big / Small",
+                    C: "Alive / Dead",
+                    D: "Fast / Slow"
+                },
+                answer: "C"
+            },
+            {
+                id: 20,
+                question: "Antonyms that involve a 'reverse action' (like enter/exit) are called:",
+                options: {
+                    A: "Hyponyms",
+                    B: "Reversives",
+                    C: "Homophones",
+                    D: "Prototypes"
+                },
+                answer: "B"
+            },
+            {
+                id: 21,
+                question: "The relationship of 'Inclusion' (e.g., a rose is a kind of flower) is:",
+                options: {
+                    A: "Metonymy",
+                    B: "Polysemy",
+                    C: "Hyponymy",
+                    D: "Collocation"
+                },
+                answer: "C"
+            },
+            {
+                id: 22,
+                question: "'Dog' and 'Horse' are ______ because they share the same superordinate 'Animal'.",
+                options: {
+                    A: "Synonyms",
+                    B: "Co-hyponyms",
+                    C: "Antonyms",
+                    D: "Homonyms"
+                },
+                answer: "B"
+            },
+            {
+                id: 23,
+                question: "Words that have the same pronunciation but different spellings (bare/bear) are:",
+                options: {
+                    A: "Homonyms",
+                    B: "Homophones",
+                    C: "Hyponyms",
+                    D: "Synonyms"
+                },
+                answer: "B"
+            },
+            {
+                id: 24,
+                question: "When one form has multiple meanings that are 'related by extension' (head of person/head of company), it is:",
+                options: {
+                    A: "Homonymy",
+                    B: "Polysemy",
+                    C: "Antonymy",
+                    D: "Synonymy"
+                },
+                answer: "B"
+            },
+            {
+                id: 25,
+                question: "Using the word 'bottle' to mean 'water' (He drank the whole bottle) is:",
+                options: {
+                    A: "Metonymy",
+                    B: "Hyponymy",
+                    C: "Synonymy",
+                    D: "Antonymy"
+                },
+                answer: "A"
+            },
+            {
+                id: 26,
+                question: "Words that tend to occur together (salt and pepper) are examples of:",
+                options: {
+                    A: "Prototypes",
+                    B: "Collocation",
+                    C: "Reversives",
+                    D: "Homophones"
+                },
+                answer: "B"
+            },
+            {
+                id: 27,
+                question: "When we use the negative test 'My car isn't new,' it does not imply 'My car is old.' This is a characteristic of:",
+                options: {
+                    A: "Non-gradable antonyms",
+                    B: "Reversives",
+                    C: "Gradable antonyms",
+                    D: "Homophones"
+                },
+                answer: "C"
+            },
+            {
+                id: 28,
+                question: "In the sentence 'I'm eating a small amount of meat,' the word 'lamb' can be used instead because of its:",
+                options: {
+                    A: "Synonymy",
+                    B: "Polysemy",
+                    C: "Antonymy",
+                    D: "Homophony"
+                },
+                answer: "B"
+            },
+            {
+                id: 29,
+                question: "'The White House has announced...' is an example of metonymy where the building represents:",
+                options: {
+                    A: "The bricks",
+                    B: "The President/Administration",
+                    C: "The city of Washington",
+                    D: "A tourist site"
+                },
+                answer: "B"
+            },
+            {
+                id: 30,
+                question: "'Sun' and 'Son' are words that sound the same but have different spellings and meanings. They are:",
+                options: {
+                    A: "Homophones",
+                    B: "Homonyms",
+                    C: "Hyponyms",
+                    D: "Polysemous"
+                },
+                answer: "A"
+            },
+            {
+                id: 31,
+                question: "In the hierarchy of hyponymy, 'Yorkie' and 'Schnauzer' are:",
+                options: {
+                    A: "Superordinates",
+                    B: "Co-hyponyms",
+                    C: "Antonyms",
+                    D: "Synonyms"
+                },
+                answer: "B"
+            },
+            {
+                id: 32,
+                question: "'Buy' and 'Sell' are examples of:",
+                options: {
+                    A: "Gradable antonyms",
+                    B: "Relational antonyms (Reversives)",
+                    C: "Synonyms",
+                    D: "Hyponyms"
+                },
+                answer: "B"
+            },
+            {
+                id: 33,
+                question: "'To boil a kettle' actually means to boil the water inside. This is:",
+                options: {
+                    A: "Metonymy",
+                    B: "Polysemy",
+                    C: "Hyponymy",
+                    D: "Collocation"
+                },
+                answer: "A"
+            },
+            {
+                id: 34,
+                question: "'Giving someone a hand' (meaning help) is an everyday example of:",
+                options: {
+                    A: "Synonymy",
+                    B: "Metonymy",
+                    C: "Antonymy",
+                    D: "Homophony"
+                },
+                answer: "B"
+            },
+            {
+                id: 35,
+                question: "The relation of 'is a kind of' (e.g., a schnauzer is a kind of dog) captures the concept of:",
+                options: {
+                    A: "Synonymy",
+                    B: "Hyponymy",
+                    C: "Metonymy",
+                    D: "Polysemy"
+                },
+                answer: "B"
+            },
+            {
+                id: 36,
+                question: "In the pair 'Dress / Undress,' the second word means 'do the reverse of dress.' This is called:",
+                options: {
+                    A: "A synonym",
+                    B: "A prototype",
+                    C: "A reversive",
+                    D: "A hyponym"
+                },
+                answer: "C"
+            },
+            {
+                id: 37,
+                question: "Which of the following is an example of 'Representative-Symbol' relationship in metonymy?",
+                options: {
+                    A: "The car / The wheels",
+                    B: "The King / The crown",
+                    C: "The juice / The can",
+                    D: "The house / The roof"
+                },
+                answer: "B"
+            },
+            {
+                id: 38,
+                question: "The word 'bank' can mean a financial institution or the side of a river. This is an example of:",
+                options: {
+                    A: "Synonymy",
+                    B: "Hyponymy",
+                    C: "Homonymy",
+                    D: "Metonymy"
+                },
+                answer: "C"
+            },
+            {
+                id: 39,
+                question: "Which of the following best illustrates 'gradable antonyms'?",
+                options: {
+                    A: "Male / Female",
+                    B: "True / False",
+                    C: "Hot / Cold",
+                    D: "Alive / Dead"
+                },
+                answer: "C"
+            },
+            {
+                id: 40,
+                question: "The study of meaning in language is called:",
+                options: {
+                    A: "Phonology",
+                    B: "Morphology",
+                    C: "Syntax",
+                    D: "Semantics"
+                },
+                answer: "D"
+            }
+        ];
+        
+        // ========== GENERATE QUIZ ========== 
+        const quizContainer = document.getElementById('quiz');
+        let quizHTML = '';
+        
+        quizData.forEach((q) => {
+            quizHTML += `
+                <div class="question-card">
+                    <div class="q-badge">Q${q.id}/40</div>
+                    <div class="q-text">${q.question}</div>
+                    <div class="options">
+                        ${Object.entries(q.options).map(([key, value]) => 
+                            `<div class="option" onclick="selectOption(this, '${key}', ${q.id})"><strong>${key}.</strong> ${value}</div>`
+                        ).join('')}
+                    </div>
+                    <input type="text" class="answer-input" id="q${q.id}" placeholder="A, B, C or D" maxlength="1">
+                </div>
+            `;
+        });
+        
+        quizContainer.innerHTML = quizHTML;
+
+        // ========== CLICKABLE OPTIONS ========== 
+        function selectOption(el, key, qId) {
+            // Remove selected from siblings
+            el.closest('.options').querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            // Fill input
+            document.getElementById('q' + qId).value = key;
+        }
+        
+        // ========== INPUT VALIDATION ========== 
+        document.querySelectorAll('.answer-input').forEach(input => {
+            input.oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^ABCD]/g, '');
+        });
+        
+        // ========== SUBMIT HANDLER ========== 
+        document.getElementById('submit').onclick = () => {
+            const userAnswers = {};
+            let allAnswered = true;
+            
+            quizData.forEach(q => {
+                const answer = document.getElementById(`q${q.id}`).value.trim();
+                if (!answer) {
+                    allAnswered = false;
+                }
+                userAnswers[`q${q.id}`] = answer;
+            });
+            
+            if (!allAnswered) {
+                alert('⚠️ Please answer all questions before submitting 
+               قم بملئ جميع الاسئله ليتك التاكد من اجوبتك  !');
+                return;
+            }
+            
+            document.getElementById('submit').disabled = true;
+            document.getElementById('loader').style.display = 'block';
+            
+            setTimeout(() => {
+                let score = 0;
+                let html = '';
+                
+                quizData.forEach(q => {
+                    const userAnswer = userAnswers[`q${q.id}`];
+                    const isCorrect = userAnswer === q.answer;
+                    if (isCorrect) score++;
+                    
+                    html += `
+                        <div class="result-item ${isCorrect ? 'correct' : 'wrong'}">
+                            <div style="font-weight:700; color:#fff; margin-bottom:10px; font-size:17px;">
+                                ${isCorrect ? '✅' : '❌'} Q${q.id}: ${q.question}
+                            </div>
+                            <div style="color:${isCorrect ? '#00ff88' : '#ff0066'}; font-weight:600; margin-top:12px; font-size:16px;">
+                                Your Answer: ${userAnswer} - ${q.options[userAnswer] || 'Not answered'}
+                            </div>
+                            ${!isCorrect ? `<div style="color:#00ff88; font-weight:600; margin-top:10px; font-size:16px;">
+                                ✓ Correct Answer: ${q.answer} - ${q.options[q.answer]}
+                            </div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                const percentage = ((score / 40) * 100).toFixed(1);
+                
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('score').textContent = `${score}/40`;
+                document.querySelector('.score-percentage').textContent = `${percentage}%`;
+                document.getElementById('details').innerHTML = html;
+                document.getElementById('results').style.display = 'block';
+                
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
